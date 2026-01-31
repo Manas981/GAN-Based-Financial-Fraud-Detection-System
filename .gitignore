@@ -209,3 +209,6 @@ __marimo__/
 # Trained models
 model/
 *.pkl
+
+Data/Raw/financial_fraud_detection_dataset.csv
+
