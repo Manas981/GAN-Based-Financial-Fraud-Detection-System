@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NeoBank – NetBanking</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Secure NetBanking by NeoBank">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="logo" id="home-link">NeoBank</div>
+
+    <nav class="nav">
+      <a href="#" class="nav-link" data-view="home-view">Home</a>
+      <a href="#" class="nav-link auth-user" data-view="dashboard-view">Accounts</a>
+      <a href="#" class="nav-link auth-user" data-view="transfer-view">Transfer</a>
+      <a href="#" class="nav-link auth-admin" data-view="admin-view">Fraud Monitor</a>
+      <div class="nav-divider auth-any"></div>
+      <a href="#" class="nav-link btn-nav" id="login-nav" data-view="login-view">Login</a>
+      <a href="#" class="nav-link auth-any" id="logout-btn">Logout</a>
+    </nav>
+  </div>
+</header>
+
+<main class="main container">
+
+  <section id="home-view" class="view visible">
+    <div class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">Smart. Secure. Simple.</h1>
+        <p class="hero-text">Experience next-generation NetBanking built with advanced security safeguards. Manage your money with confidence.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-large" onclick="showView('login-view')">Get Started</button>
+        </div>
+      </div>
+      <div class="hero-image-container">
+        <div class="hero-card">
+          <div class="hero-card-icon">🛡️</div>
+          <h3 class="hero-card-title">Advanced Protection</h3>
+          <p class="hero-card-text">Real-time fraud monitoring protects every transaction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="login-view" class="view">
+    <div class="card login-card">
+      <h2 class="card-title text-center">Welcome Back</h2>
+      <p class="text-center muted mb-4">Please sign in to your account</p>
+      <form id="login-form" class="form">
+        <div class="form-group">
+          <label for="login-username">User ID</label>
+          <input id="login-username" class="form-input" autocomplete="username" required placeholder="Enter your User ID" />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" class="form-input" type="password" autocomplete="current-password" required placeholder="Enter your password" />
+        </div>
+
+        <div class="form-group">
+          <label for="login-role">Select Role</label>
+          <select id="login-role" class="form-select">
+            <option value="user">Customer</option>
+            <option value="admin">Admin (Risk Team)</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary btn-block" type="submit">Secure Login</button>
+          <button type="button" class="btn btn-text btn-sm" id="demo-user">Use Demo Account (alice)</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="dashboard-view" class="view">
+    <h2 class="section-title">Dashboard</h2>
+    <div class="card account-card">
+      <div class="account-details">
+        <span class="account-type">Savings Account</span>
+        <span class="account-number">XXXXXX5010</span>
+      </div>
+      <div class="account-balance">
+        <span class="balance-label">Available Balance</span>
+        <h3 class="balance-amount" id="user-balance">₹ 0.00</h3>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Recent Transactions</h3>
+      <div class="table-responsive">
+        <table class="table" id="tx-table">
+          <thead>
+            <tr><th>Date</th><th>Description</th><th class="text-right">Amount</th><th class="text-right">Status</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="transfer-view" class="view">
+    <div class="card transfer-card">
+      <h2 class="card-title">Funds Transfer</h2>
+      <p class="muted mb-4">Send money securely to any account.</p>
+
+      <form id="transfer-form" class="form">
+        <div class="form-group">
+          <label for="beneficiary-name">Beneficiary Name</label>
+          <input id="beneficiary-name" class="form-input" required placeholder="e.g. John Doe" />
+        </div>
+
+        <div class="form-group">
+          <label for="beneficiary-account">Account Number</label>
+          <input id="beneficiary-account" class="form-input" required pattern="[0-9]{6,20}" title="Digits only" placeholder="Enter account number" />
+        </div>
+
+        <div class="form-group">
+          <label for="tx-amount">Amount (₹)</label>
+          <input id="tx-amount" class="form-input" type="number" min="1" step="1" required placeholder="0.00" />
+        </div>
+
+        <div class="form-note">
+          <p class="small muted">Transfers are subject to balance checks and real-time risk monitoring.</p>
+        </div>
+
+        <div class="form-row-actions">
+          <button type="button" class="btn btn-secondary" id="transfer-cancel">Cancel</button>
+          <button class="btn btn-primary" type="submit" id="transfer-submit">Transfer Funds</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="admin-view" class="view">
+    <h2 class="section-title">Fraud Monitoring Dashboard</h2>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-striped" id="fraud-table">
+          <thead>
+            <tr><th>Time</th><th>User</th><th>Beneficiary</th><th class="text-right">Amount</th><th class="text-right">Risk Score</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

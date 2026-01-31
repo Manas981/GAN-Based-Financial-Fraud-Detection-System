@@ -1,58 +1,38 @@
-import pandas as pd
+# train_and_save_model.py
 import joblib
+import pandas as pd
 import os
 
-from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
+from db_utils import read_collection_as_df
+import config
 
-# =========================
-# CONFIG
-# =========================
-REAL_DATA_PATH = "../Data/Raw/financial_fraud_detection_dataset.csv"
-SYNTHETIC_DATA_PATH = "../Data/Synthetic/synthetic_fraud.csv"
-MODEL_PATH = "../model/fraud_rf_model.pkl"
+os.makedirs("model", exist_ok=True)
 
-LABEL_COL = "is_fraud"
-FEATURES = [
-    "amount",
-    "time_since_last_transaction",
-    "spending_deviation_score",
-    "velocity_score",
-    "geo_anomaly_score"
-]
-
-os.makedirs("../model", exist_ok=True)
-
-# =========================
-# LOAD DATA
-# =========================
-real_df = pd.read_csv(REAL_DATA_PATH)
-real_df = real_df[FEATURES + [LABEL_COL]]
-real_df[FEATURES] = real_df[FEATURES].fillna(real_df[FEATURES].median())
-
-synthetic_df = pd.read_csv(SYNTHETIC_DATA_PATH)
-
-# Augmented dataset
-df = pd.concat([real_df, synthetic_df], ignore_index=True)
-df = df.sample(frac=1, random_state=42)
-
-X = df[FEATURES]
-y = df[LABEL_COL]
-
-# =========================
-# TRAIN MODEL
-# =========================
-model = RandomForestClassifier(
-    n_estimators=200,
-    n_jobs=-1,
-    random_state=42
+real_df = read_collection_as_df(
+    config.RAW_COLLECTION,
+    projection_fields=config.FEATURES + [config.LABEL_COL]
 )
 
+synthetic_df = read_collection_as_df(
+    config.SYNTH_COLLECTION,
+    projection_fields=config.FEATURES + [config.LABEL_COL]
+)
+
+# safe imputation
+real_df[config.FEATURES] = real_df[config.FEATURES].fillna(real_df[config.FEATURES].median())
+synthetic_df[config.FEATURES] = synthetic_df[config.FEATURES].fillna(real_df[config.FEATURES].median())
+
+df = pd.concat([real_df, synthetic_df]).sample(frac=1)
+X = df[config.FEATURES]
+y = df[config.LABEL_COL]
+
+model = RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=config.RANDOM_STATE, class_weight=config.DEFAULT_CLASS_WEIGHT)
 model.fit(X, y)
 
-# =========================
-# SAVE MODEL
-# =========================
-joblib.dump(model, MODEL_PATH)
+joblib.dump(model, "model/fraud_rf_model.pkl")
+# save metadata
+meta = {"threshold": config.DEFAULT_THRESHOLD, "class_weight": config.DEFAULT_CLASS_WEIGHT}
+joblib.dump(meta, "model/fraud_rf_model_metadata.pkl")
 
-print(f"✅ Model saved at {MODEL_PATH}")
+print("✅ Model saved (model/fraud_rf_model.pkl) and metadata saved (model/fraud_rf_model_metadata.pkl)")
